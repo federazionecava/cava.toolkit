@@ -30,6 +30,12 @@
   font-display: swap;
 }
 
+/* Cormorant (SIL Open Font License): solo para los diplomas, es la tipografía de sus 5 diseños */
+@font-face { font-family: 'Cormorant'; src: url('../fonts/Cormorant-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant'; src: url('../fonts/Cormorant-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant'; src: url('../fonts/Cormorant-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant'; src: url('../fonts/Cormorant-MediumItalic.woff2') format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+
 /* ============================================================
    VARIABLES Y BASE
    ============================================================ */
@@ -472,6 +478,190 @@ a.link-limpio:hover {
 .tarjeta-dorso .datos b { display: block; font-size: 20.8px; font-weight: 700; color: #000; }
 .tarjeta-dorso .datos .email { color: #444; }
 
+/* ---------- Diplomas (A4 apaisado, 5 diseños; ver js/diplomas.js y README, decisión #11) ---------- */
+/* El "escenario" es el lugar que ocupa el diploma en pantalla: entra a lo ancho entre los dos
+   paneles y a lo alto en la ventana. Adentro, .diploma mide siempre 297x210mm reales y el JS lo
+   achica con transform para que llene el escenario (el PDF sale siempre a tamaño real). */
+.diploma-escenario {
+  position: relative;
+  width: min(297mm, calc(100vw - 2 * var(--panel-w) - 96px), calc((100vh - 48px) * 1.4142));
+  width: min(297mm, calc(100vw - 2 * var(--panel-w) - 96px), calc((100dvh - 48px) * 1.4142));
+  aspect-ratio: 297 / 210;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+.diploma-escenario > .diploma { position: absolute; top: 0; left: 0; }
+
+.diploma {
+  --d-green: #1B6E4C; --d-blue: #0BA3DF; --d-red: #E92A31; --d-orange: #D5703C;
+  --d-gold: #A8832F; --d-ink: #1F2A33; --d-soft: #4A5560; --d-cream: #FBF8F1;
+  display: block;
+  width: 297mm;
+  height: 210mm;
+  position: relative;
+  overflow: hidden;
+  transform-origin: top left;
+  background: #ffffff;
+  font-family: 'Cormorant', Garamond, Georgia, serif;
+  font-weight: 500;
+  color: var(--d-ink);
+  text-align: left;
+  line-height: normal;
+}
+.diploma * { box-sizing: border-box; margin: 0; padding: 0; }
+.diploma i, .diploma b, .diploma s { display: block; }
+.diploma img { display: block; }
+
+/* Campos editables (solo la hoja grande: las miniaturas no son editables) */
+#diploma [data-campo] { cursor: text; outline: none; }
+#diploma [data-campo]:hover { outline: 1.5px dashed rgba(0, 0, 0, 0.22); }
+#diploma [data-campo]:focus { outline: 1.5px dashed var(--d-gold); }
+.diploma [data-campo]:empty::before { content: attr(data-ph); color: rgba(31, 42, 51, 0.28); }
+.diploma .title [data-campo]:empty::before, .diploma .place [data-campo]:empty::before { color: rgba(31, 42, 51, 0.28); }
+.diploma.exportando [data-campo] { outline: none !important; }
+.diploma.exportando [data-campo]:empty::before { content: none; }
+
+/* Piezas comunes a los 5 diseños (tal cual los originales) */
+.diploma .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.diploma .title { font-weight: 700; color: var(--d-green); text-transform: uppercase; white-space: nowrap; max-width: 100%; }
+.diploma .conf { font-style: italic; color: var(--d-soft); font-size: 15pt; }
+.diploma .name { text-transform: uppercase; font-weight: 600; white-space: nowrap; max-width: 680pt; }
+.diploma .body { font-weight: 600; font-size: 15pt; line-height: 1.43; white-space: pre-line; max-width: 620pt; }
+.diploma .place { font-style: italic; color: var(--d-soft); font-size: 12.5pt; max-width: 700pt; }
+/* .sigs es lo que cada diseño posiciona; adentro, una o dos firmas (dip.dosFirmas) */
+.diploma .sigs { display: flex; align-items: flex-start; gap: 70pt; }
+.diploma .sigs.dos .sig, .diploma .sigs.dos .sigline { width: 210pt; }
+.diploma .sig { display: flex; flex-direction: column; align-items: center; }
+.diploma .sigspace { height: 52pt; }
+.diploma .sigline { width: 240pt; border-top: 0.6pt solid var(--d-ink); }
+.diploma .signame { font-weight: 700; font-size: 13.5pt; margin-top: 4pt; }
+.diploma .sigrole { font-style: italic; color: var(--d-soft); font-size: 11.5pt; }
+.diploma .diamond { width: 7pt; height: 7pt; background: var(--d-gold); transform: rotate(45deg); }
+.diploma .orn { display: flex; align-items: center; gap: 8pt; }
+.diploma .orn i { height: 0.8pt; background: var(--d-gold); }
+
+/* A · Clásico: triple marco dorado/verde con rombos en las esquinas */
+.dip-A .frame1 { position: absolute; inset: 22pt; border: 3.5pt solid var(--d-gold); }
+.dip-A .frame2 { position: absolute; inset: 29pt; border: 0.8pt solid var(--d-gold); }
+.dip-A .frame3 { position: absolute; inset: 36pt; border: 0.6pt solid var(--d-green); }
+.dip-A .cd { position: absolute; width: 10pt; height: 10pt; background: var(--d-gold); transform: translate(-50%, -50%) rotate(45deg); }
+.dip-A .center { padding-top: 52pt; }
+.dip-A .logo { width: 132pt; height: auto; }
+.dip-A .title { font-size: 30pt; letter-spacing: 3pt; margin-top: 20pt; max-width: 700pt; }
+.dip-A .orn { margin-top: 6pt; }
+.dip-A .orn i { width: 100pt; }
+.dip-A .conf { margin-top: 12pt; }
+.dip-A .name { color: var(--d-gold); font-size: 42pt; letter-spacing: 2.5pt; margin-top: 4pt; }
+.dip-A .body { margin-top: 10pt; }
+.dip-A .place { margin-top: 14pt; }
+.dip-A .sigs { position: absolute; bottom: 52pt; }
+
+/* B · Lateral: columna blanca con el logo, franjas verticales y texto alineado a la izquierda */
+.diploma.dip-B { background: var(--d-cream); }
+.dip-B .panel { position: absolute; left: 0; top: 0; bottom: 0; width: 250pt; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dip-B .panel .logo { width: 190pt; }
+.dip-B .panel .foot { position: absolute; bottom: 56pt; left: 16pt; right: 16pt; text-align: center; font-style: italic; color: var(--d-soft); font-size: 11pt; }
+.dip-B .bars { position: absolute; left: 250pt; top: 0; bottom: 0; display: flex; }
+.dip-B .bars i { height: 100%; }
+.dip-B .content { position: absolute; left: 310pt; right: 55pt; top: 0; bottom: 0; padding-top: 70pt; }
+.dip-B .title { font-size: 38pt; letter-spacing: 4pt; line-height: 1; }
+.dip-B .sub { color: var(--d-gold); font-weight: 600; font-size: 20pt; letter-spacing: 4pt; text-transform: uppercase; margin-top: 8pt; white-space: nowrap; max-width: 100%; }
+.dip-B .rule { width: 70pt; border-top: 1pt solid var(--d-gold); margin-top: 14pt; }
+.dip-B .conf { margin-top: 24pt; }
+.dip-B .name { color: var(--d-ink); font-size: 40pt; letter-spacing: 2pt; margin-top: 2pt; max-width: 100%; }
+.dip-B .body { font-size: 14.5pt; margin-top: 12pt; max-width: none; }
+.dip-B .place { font-size: 12pt; margin-top: 14pt; }
+.dip-B .sigs { position: absolute; bottom: 72pt; left: 0; }
+.dip-B .sigs.dos { gap: 36pt; }
+.dip-B .sig { align-items: flex-start; }
+.dip-B .sigspace { height: 40pt; }
+
+/* C · Bandas: franjas verdes arriba y abajo, león de marca de agua */
+.dip-C .band { position: absolute; left: 0; right: 0; background: var(--d-green); }
+.dip-C .line { position: absolute; left: 0; right: 0; height: 3pt; }
+.dip-C .lion { position: absolute; width: 560pt; left: 50%; transform: translateX(-50%); bottom: 150pt; opacity: 0.09; }
+.dip-C .logo { position: absolute; left: 50pt; top: 42pt; width: 118pt; }
+.dip-C .center { padding-top: 84pt; }
+/* max-width 470pt: más ancho y el título pisa el logo de arriba a la izquierda (se achica solo) */
+.dip-C .pre { color: var(--d-gold); font-weight: 600; font-size: 18pt; letter-spacing: 5pt; text-transform: uppercase; white-space: nowrap; max-width: 470pt; }
+.dip-C .title { font-size: 40pt; letter-spacing: 4pt; line-height: 1.05; max-width: 470pt; }
+.dip-C .conf { margin-top: 34pt; }
+.dip-C .name { color: var(--d-orange); font-size: 44pt; letter-spacing: 2.5pt; margin-top: 6pt; padding: 0 20pt 6pt; border-bottom: 0.8pt solid var(--d-gold); min-width: 300pt; max-width: 700pt; }
+.dip-C .body { margin-top: 18pt; }
+.dip-C .place { margin-top: 12pt; }
+.dip-C .sigs { position: absolute; bottom: 78pt; }
+.dip-C .foot { position: absolute; bottom: 0; left: 0; right: 0; height: 46pt; display: flex; align-items: center; justify-content: center; color: #ffffff; font-style: italic; font-size: 12pt; }
+.dip-C .foot:empty::before { color: rgba(255, 255, 255, 0.5) !important; }
+
+/* D · Esquinas: filete verde con escuadras doradas */
+.dip-D .frame { position: absolute; inset: 34pt; border: 1.2pt solid var(--d-green); }
+.dip-D .corner { position: absolute; width: 34pt; height: 34pt; }
+.dip-D .corner b { position: absolute; left: 0; top: 0; background: var(--d-gold); }
+.dip-D .corner b:first-child { width: 34pt; height: 1.4pt; }
+.dip-D .corner b:nth-child(2) { width: 1.4pt; height: 34pt; }
+.dip-D .corner s { position: absolute; left: 6pt; top: 6pt; background: var(--d-gold); }
+.dip-D .corner s:nth-of-type(1) { width: 20pt; height: 0.6pt; }
+.dip-D .corner s:nth-of-type(2) { width: 0.6pt; height: 20pt; }
+.dip-D .center { padding-top: 62pt; }
+.dip-D .logo { width: 108pt; }
+.dip-D .title { color: var(--d-gold); font-weight: 600; font-size: 22pt; letter-spacing: 4pt; margin-top: 24pt; max-width: 680pt; }
+.dip-D .conf { margin-top: 14pt; }
+.dip-D .name { color: var(--d-green); font-weight: 700; font-size: 42pt; letter-spacing: 2pt; margin-top: 4pt; }
+.dip-D .orn i { width: 52pt; }
+.dip-D .diamond { width: 5pt; height: 5pt; }
+.dip-D .body { margin-top: 12pt; }
+.dip-D .place { margin-top: 14pt; }
+.dip-D .sigs { position: absolute; bottom: 60pt; }
+
+/* E · Moderno: encabezado con logo y fecha, líneas tricolor */
+.dip-E .head { position: absolute; left: 48pt; right: 48pt; top: 48pt; display: flex; justify-content: space-between; align-items: center; gap: 20pt; }
+.dip-E .logo { width: 120pt; }
+.dip-E .date { font-style: italic; color: var(--d-soft); font-size: 12pt; text-align: right; }
+.dip-E .tri { position: absolute; left: 48pt; right: 48pt; display: flex; flex-direction: column; gap: 1pt; }
+.dip-E .center { padding-top: 180pt; }
+.dip-E .title { font-size: 26pt; letter-spacing: 3.5pt; max-width: 700pt; }
+.dip-E .conf { margin-top: 12pt; }
+.dip-E .name { color: var(--d-ink); font-size: 40pt; letter-spacing: 2pt; margin-top: 4pt; max-width: 700pt; }
+.dip-E .body { margin-top: 14pt; }
+.dip-E .place { margin-top: 12pt; }
+.dip-E .sigs { position: absolute; bottom: 62pt; }
+
+/* Panel derecho: miniaturas de los 5 diseños (con los textos de verdad) */
+.dip-disenos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dip-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 5px 6px;
+  background: #f4f5f7;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: 'ZT Nature', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 0;
+}
+.dip-mini:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+.dip-mini.activo { border-color: var(--brand-green); background: var(--brand-green-soft); }
+.dip-mini-hoja { display: block; position: relative; aspect-ratio: 297 / 210; overflow: hidden; border-radius: 4px; background: #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 32, 0.12); }
+.dip-mini-hoja > .diploma { position: absolute; top: 0; left: 0; pointer-events: none; }
+.dip-mini-nombre { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: left; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dip-mini-nombre b { color: var(--text-main); }
+.dip-mini.activo .dip-mini-nombre, .dip-mini.activo .dip-mini-nombre b { color: var(--brand-green); }
+/* Interruptor "Segunda firma" */
+.panel-derecho-seccion label.dip-switch { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; color: var(--text-main); user-select: none; padding: 2px; }
+.dip-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.dip-switch-pista { position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 11px; background: #d3d8dd; transition: background 0.15s ease; }
+.dip-switch-pista::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.15s ease; }
+.dip-switch input:checked + .dip-switch-pista { background: var(--brand-green); }
+.dip-switch input:checked + .dip-switch-pista::after { transform: translateX(16px); }
+.dip-switch input:focus-visible + .dip-switch-pista { box-shadow: 0 0 0 3px rgba(0, 146, 70, 0.25); }
+.dip-ayuda { margin: 0 2px; font-size: 12.5px; line-height: 1.4; color: var(--text-muted); }
+.panel-derecho-seccion .btn.dip-btn-nuevo { color: var(--brand-red); }
+.panel-derecho-seccion .btn.dip-btn-nuevo:hover { background: rgba(206, 43, 55, 0.08); color: var(--brand-red); }
+
 /* ---------- Panel derecho: herramientas de texto (Comunicados) o formulario (Tarjetas) ---------- */
 .panel-derecho {
   padding: 22px;
@@ -847,6 +1037,10 @@ a.link-limpio:hover {
   .panel-derecho-seccion .acciones { background: var(--panel-bg); padding-top: 6px; }
 
   .panel-derecho-seccion input[type="text"] { font-size: 16px; } /* menos de 16px y iOS hace zoom al tocar el campo */
+
+  /* Diploma: ocupa todo el ancho del centro (ya no hay que dejar lugar para dos paneles) */
+  #vista-diplomas.activa { align-self: stretch; }
+  .diploma-escenario { width: min(297mm, 100%); }
 }
 @media (min-width: 601px) and (max-width: 760px) {
   .sidebar-brand-title { display: none; }
@@ -875,6 +1069,16 @@ a.link-limpio:hover {
   #seccion-tarjeta .panel-derecho-titulo, #seccion-tarjeta .acciones { grid-column: 1 / -1; }
   #seccion-tarjeta .acciones { flex-direction: row; margin-top: 0; }
   #seccion-tarjeta .acciones .btn { flex: 1; margin-top: 0; }
+
+  /* Diplomas: los 5 diseños en una fila y los botones al costado */
+  #seccion-diploma.activa { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px 18px; align-items: center; }
+  #seccion-diploma .panel-derecho-titulo { grid-column: 1 / -1; }
+  #seccion-diploma .dip-disenos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; grid-column: 1; grid-row: 2 / span 2; }
+  #seccion-diploma .dip-switch { grid-column: 2; grid-row: 2; }
+  #seccion-diploma .acciones { grid-column: 2; grid-row: 3; }
+  #seccion-diploma .dip-ayuda { display: none; }
+  #seccion-diploma .acciones { margin-top: 0; gap: 6px; }
+  #seccion-diploma .acciones .btn { margin-top: 0; padding: 9px 10px; }
 
   /* Mediakit: vista previa | formato y tamaño | fondo, forma y descarga */
   #seccion-mediakit.activa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
@@ -906,13 +1110,13 @@ a.link-limpio:hover {
   .sidebar .sidebar-seccion-titulo, .sidebar .separador { display: none; }
   .sidebar .sidebar-btn { padding: 9px 12px; font-size: 13px; }
   .sidebar .sidebar-btn:not([data-vista]) { margin-left: 0; }
-  .sidebar .sidebar-btn[data-vista] { order: 1; flex: 1 1 30%; min-width: 0; justify-content: center; padding: 8px 4px; font-size: 12px; position: relative; }
+  .sidebar .sidebar-btn[data-vista] { order: 1; flex: 1 1 20%; min-width: 0; justify-content: center; padding: 8px 2px; font-size: 11.5px; position: relative; }
   .sidebar .sidebar-btn[data-vista] > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .sidebar .sidebar-btn[data-vista] .nav-icono { font-size: 18px; }
-  /* Comunicados y Tarjetas no se pueden usar en el celular: grises y con 💻 (al tocarlos, aviso) */
-  .sidebar .sidebar-btn[data-vista="comunicados"], .sidebar .sidebar-btn[data-vista="tarjetas"] { background: #f4f5f7; color: #b3b8bf; }
-  .sidebar .sidebar-btn[data-vista="comunicados"] .nav-icono, .sidebar .sidebar-btn[data-vista="tarjetas"] .nav-icono { opacity: 0.45; filter: grayscale(1); }
-  .sidebar .sidebar-btn[data-vista="comunicados"]::after, .sidebar .sidebar-btn[data-vista="tarjetas"]::after { content: '💻'; position: absolute; top: 4px; right: 6px; font-size: 12px; }
+  /* Comunicados, Tarjetas y Diplomas no se pueden usar en el celular: grises y con 💻 (al tocarlos, aviso) */
+  .sidebar .sidebar-btn[data-vista]:not([data-vista="mediakit"]) { background: #f4f5f7; color: #b3b8bf; }
+  .sidebar .sidebar-btn[data-vista]:not([data-vista="mediakit"]) .nav-icono { opacity: 0.45; filter: grayscale(1); }
+  .sidebar .sidebar-btn[data-vista]:not([data-vista="mediakit"])::after { content: '💻'; position: absolute; top: 3px; right: 3px; font-size: 10px; }
 
   .main-panel { height: auto; overflow: visible; padding: 0; align-items: stretch; }
   .vista.activa { align-items: stretch; }

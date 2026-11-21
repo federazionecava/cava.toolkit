@@ -7,6 +7,9 @@ dos piezas oficiales y las descargue en PDF con un clic:
 2. **Tarjetas Personales** — una tarjeta de presentación (frente + dorso con QR) con datos que
    se completan en un formulario.
 
+3. **Diplomas** — un diploma/reconocimiento A4 apaisado, con 5 diseños a elegir, editable sobre
+   la hoja y descargable en PDF o imagen.
+
 Además tiene un **Mediakit**: una galería con el logo oficial en varias versiones (completo o
 isotipo; color, blanco o negro) para descargar en SVG, PNG, JPG o PDF, eligiendo tamaño,
 fondo y forma (ajustado o cuadrado), o todo junto en un ZIP.
@@ -47,6 +50,8 @@ js/
                             letras, franja celeste, franja roja, leyenda). GENERADO, no editar a
                             mano: ver decisión de diseño #10.
   mediakit.js             → la vista Mediakit: arma cada versión del logo y la exporta.
+  diplomas.js             → la vista Diplomas: los 5 diseños (plantillas), los textos, el
+                            autoajuste de letra y la descarga. Ver decisión de diseño #11.
 
 herramientas/
   vectorizar-logo.py → regenera js/logo-vectores.js a partir de logooficial.png (potrace).
@@ -66,7 +71,9 @@ img/         → todas las imágenes de la app:
                 (`https://generador-cava.vercel.app/img/loading.jpg`) — ver el comentario junto a
                 esas meta tags en `index.html` si cambia el dominio de despliegue.
 
-fonts/       → ZTNature-{Regular,Bold,SemiBold,ExtraBold}.woff2, los únicos 4 pesos que carga
+fonts/       → Cormorant-{Medium,SemiBold,Bold,MediumItalic}.woff2: tipografía SOLO de los
+              diplomas (licencia SIL OFL, se puede redistribuir).
+              ZTNature-{Regular,Bold,SemiBold,ExtraBold}.woff2, los únicos 4 pesos que carga
               @font-face en css/style.css (tipografía única de toda la app — interfaz Y
               documento). Los .ttf de Regular/Bold/Italic/BoldItalic que vivían acá se borraron:
               no los carga nada en tiempo de ejecución (el PDF usa los que ya están embebidos en
@@ -312,3 +319,43 @@ solo usan comandos `M`/`L`/`C`/`Z` absolutos. El ZIP se arma con JSZip (cdnjs).
   naranja.
 - Si cambia el logo: reemplazar `logooficial.png` y correr `herramientas/vectorizar-logo.py`
   (instrucciones en el propio script); revisar el `control.svg` que genera contra el original.
+  Los diplomas usan esos mismos vectores, así que se actualizan solos.
+
+### 11. Diplomas: los textos viven aparte del diseño
+
+El pedido fue "que si pruebo otro diseño en el medio no se borre lo escrito". Por eso los textos
+NO están en el HTML de cada diseño: viven en un objeto (`dip.textos` en `js/diplomas.js`) y cada
+diseño (`DIP_DISENOS`, A–E) es solo una plantilla que dice dónde va cada campo (`data-campo`).
+Al cambiar de diseño se rearma la hoja y se rellena desde `dip.textos`. Si agregás un diseño,
+usá los mismos campos (`titulo`, `motivo`, `otorga`, `nombre`, `cuerpo`, `ciudadFecha`, `sede`,
+`firmaNombre`, `firmaCargo`, `leyenda`); un diseño puede no mostrar alguno (la `leyenda` solo
+sale en B y C) y el texto igual se conserva para cuando se vuelva a otro.
+
+- Se edita directo sobre la hoja (`contenteditable="plaintext-only"`, texto plano, sin formato).
+  El texto se lee recorriendo los nodos, NO con `innerText`: `innerText` devuelve el texto con el
+  `text-transform: uppercase` aplicado y los nombres se guardaban en mayúsculas.
+- Los textos y el diseño elegido se guardan en `localStorage` (si no hay, arranca con el ejemplo).
+  En el ejemplo (`dipEjemplo()`), solo el nombre es en joda (Messi), para que salte a la vista
+  que hay que cambiarlo; el resto tiene el tono de un diploma real y la firma es la de la
+  presidenta real. Se probó todo el texto en joda y quedó muy burdo. Si se cambia el ejemplo,
+  subir la versión de `DIP_CLAVE` para que no quede el viejo guardado en el navegador.
+- **El año nunca va fijo** (miedo de la Federazione: que al año siguiente nadie note el "2026"
+  de la leyenda chiquita del diseño C). Tres capas: la fecha y la leyenda del ejemplo salen de la
+  fecha de hoy; lo guardado en el navegador se descarta si es de otro año; y antes de descargar,
+  si la fecha o la leyenda dicen un año distinto del actual, se pregunta "¿Descargar igual?"
+  (`dipAniosViejos`; el cuerpo no se revisa, ahí puede ir un año viejo a propósito).
+- Nombres/títulos largos van en una línea y achican la letra hasta entrar (`data-ajustar`); si el
+  cuerpo crece hasta pisar la firma, se achica el cuerpo. Se mide en el layout real, sin números
+  por diseño (`dipAjustarTextos`).
+- La hoja mide siempre 297×210mm y en pantalla se achica con `transform` (como la hoja A4 en
+  tablet, decisión #6), en compu también: A4 apaisado no entra entre los dos paneles.
+- La descarga usa `html2canvas` a escala 3 (~290 dpi) y no texto real como el comunicado: Cormorant
+  solo está en woff2 y jsPDF necesita .ttf para incrustar una fuente. El logo va como `<img>` con
+  un SVG en `data:` URL (armado desde `js/logo-vectores.js`), así el canvas no se tainea bajo
+  `file://` (decisión #1 y #10).
+- **Segunda firma opcional** (interruptor en el panel, `dip.dosFirmas`): cada diseño posiciona
+  el contenedor `.sigs`, no cada `.sig`, así con una o dos firmas no hay que tocar los diseños.
+  Prenderla/apagarla rearma la hoja y las miniaturas; los textos de la 2ª firma (`firma2Nombre`,
+  `firma2Cargo`) se conservan aunque se apague. El nombre de ejemplo de la 2ª firma va vacío a
+  propósito: no se inventa a nadie y en pantalla se ve "Nombre de quien firma" en gris.
+- En el celular está bloqueado, como Comunicados y Tarjetas (decisión #6).

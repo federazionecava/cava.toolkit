@@ -13,10 +13,11 @@ function mostrarVista(nombre, btn) {
   if (btn) btn.classList.add('activo');
 
   document.querySelectorAll('.panel-derecho-seccion').forEach(s => s.classList.remove('activa'));
-  const secciones = { comunicados: 'seccion-herramientas', tarjetas: 'seccion-tarjeta', mediakit: 'seccion-mediakit' };
+  const secciones = { comunicados: 'seccion-herramientas', tarjetas: 'seccion-tarjeta', diplomas: 'seccion-diploma', mediakit: 'seccion-mediakit' };
   document.getElementById(secciones[nombre]).classList.add('activa');
 
-  document.querySelector('.main-panel').classList.toggle('centro-vertical', nombre === 'tarjetas');
+  // Tarjetas y diplomas siempre entran enteros en pantalla: van centrados también en vertical
+  document.querySelector('.main-panel').classList.toggle('centro-vertical', nombre === 'tarjetas' || nombre === 'diplomas');
 
   // La barra de direcciones refleja la sección (/logos para el Mediakit, ver vercel.json), así el
   // link que se copia lleva directo ahí. Solo servida por http(s): bajo file:// no hay rutas.
@@ -192,6 +193,7 @@ const TITULOS_AVISO_CELULAR = {
   bienvenida: 'Esto se usa desde una compu o una tablet',
   comunicados: 'Los comunicados se arman desde una compu o una tablet',
   tarjetas: 'Las tarjetas se arman desde una compu o una tablet',
+  diplomas: 'Los diplomas se arman desde una compu o una tablet',
 };
 function abrirAvisoCelular(motivo) {
   document.getElementById('aviso-celular-titulo').textContent = TITULOS_AVISO_CELULAR[motivo] || TITULOS_AVISO_CELULAR.bienvenida;
@@ -218,8 +220,8 @@ async function mandarmeElLink() {
   }
 }
 
-// Si la pantalla pasa a ser "de celular" (rotar, achicar la ventana) parado en Comunicados o
-// Tarjetas, se vuelve al Mediakit: esas vistas no se pueden usar ahí.
+// Si la pantalla pasa a ser "de celular" (rotar, achicar la ventana) parado en Comunicados,
+// Tarjetas o Diplomas, se vuelve al Mediakit: esas vistas no se pueden usar ahí.
 window.matchMedia(MEDIA_CELULAR).addEventListener('change', (e) => {
   if (e.matches && !document.getElementById('vista-mediakit').classList.contains('activa')) {
     mostrarVista('mediakit', document.querySelector('.sidebar-btn[data-vista="mediakit"]'));

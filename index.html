@@ -42,6 +42,7 @@
       <div class="sidebar-seccion-titulo">Documentos</div>
       <button class="sidebar-btn activo" data-vista="comunicados" onclick="mostrarVista('comunicados', this)"><span><span class="nav-icono">📄</span> Comunicados<span class="nav-largo"> A4</span></span></button>
       <button class="sidebar-btn" data-vista="tarjetas" onclick="mostrarVista('tarjetas', this)"><span><span class="nav-icono">🪪</span> Tarjetas<span class="nav-largo"> Personales</span></span></button>
+      <button class="sidebar-btn" data-vista="diplomas" onclick="mostrarVista('diplomas', this)"><span><span class="nav-icono">🎓</span> Diplomas</span></button>
       <div class="separador"></div>
       <div class="sidebar-seccion-titulo">Marca</div>
       <button class="sidebar-btn" data-vista="mediakit" onclick="mostrarVista('mediakit', this)"><span><span class="nav-icono">🎨</span> Mediakit<span class="nav-largo"> (logos)</span></span></button>
@@ -117,6 +118,14 @@
             </div>
             <div class="bandera-tarjeta"><img src="img/bandera.svg" alt=""></div>
           </div>
+        </div>
+      </div>
+
+      <!-- VISTA: DIPLOMAS (A4 apaisado). El contenido de #diploma lo arma js/diplomas.js según el
+           diseño elegido; los textos se guardan aparte, así cambiar de diseño no borra nada. -->
+      <div id="vista-diplomas" class="vista">
+        <div class="diploma-escenario" id="diploma-escenario">
+          <div class="diploma" id="diploma"></div>
         </div>
       </div>
 
@@ -265,6 +274,22 @@
         </div>
       </div>
 
+      <div class="panel-derecho-seccion" id="seccion-diploma">
+        <h3 class="panel-derecho-titulo">Diseño del diploma</h3>
+        <div class="dip-disenos" id="dip-disenos"></div>
+        <label class="dip-switch" title="Agrega una segunda firma al lado de la primera (por ejemplo, secretario)">
+          <input type="checkbox" id="dip-dos-firmas" onchange="cambiarDosFirmas(this.checked)">
+          <span class="dip-switch-pista"></span>
+          <span>✍️ Segunda firma</span>
+        </label>
+        <p class="dip-ayuda">Hacé clic en cualquier texto del diploma para cambiarlo. Si probás otro diseño, lo que escribiste se mantiene.</p>
+        <div class="acciones">
+          <button class="btn" onclick="descargarDiplomaPDF(this)">⬇️ Descargar PDF</button>
+          <button class="btn btn-secundario" onclick="descargarDiplomaPNG(this)">🖼️ Descargar Imagen</button>
+          <button class="btn btn-secundario btn-chico dip-btn-nuevo" onclick="nuevoDiploma()" title="Borra los textos y vuelve al ejemplo">🗑️ Nuevo diploma</button>
+        </div>
+      </div>
+
       <!-- Los .mk-col son "display: contents" (no existen para el layout) salvo en tablet vertical,
            donde el panel va arriba de la galería y se reparte en 3 columnas para no ocupar tanto alto -->
       <div class="panel-derecho-seccion" id="seccion-mediakit">
@@ -315,7 +340,7 @@
       <button class="modal-cerrar" onclick="cerrarAvisoCelular()" aria-label="Cerrar">✕</button>
       <div class="aviso-celular-icono">💻</div>
       <h2 class="modal-titulo" id="aviso-celular-titulo"></h2>
-      <p>En una compu o una tablet podés armar <b>comunicados</b> y <b>tarjetas personales</b> de la Federazione.</p>
+      <p>En una compu o una tablet podés armar <b>comunicados</b>, <b>tarjetas personales</b> y <b>diplomas</b> de la Federazione.</p>
       <p>Desde el celular podés bajar el <b>logo oficial</b> en todas sus versiones.</p>
       <div class="aviso-celular-acciones">
         <button class="btn" onclick="cerrarAvisoCelular()">🎨 Bajar el logo</button>
@@ -335,6 +360,7 @@
       <div class="ayuda-tabs">
         <button class="ayuda-tab" data-ayuda="comunicados" onclick="mostrarAyuda('comunicados')">📄 Comunicados</button>
         <button class="ayuda-tab" data-ayuda="tarjetas" onclick="mostrarAyuda('tarjetas')">🪪 Tarjetas</button>
+        <button class="ayuda-tab" data-ayuda="diplomas" onclick="mostrarAyuda('diplomas')">🎓 Diplomas</button>
         <button class="ayuda-tab" data-ayuda="mediakit" onclick="mostrarAyuda('mediakit')">🎨 Logos</button>
       </div>
 
@@ -356,6 +382,16 @@
           <li><span class="paso-num">3</span><div><b>Descargá</b><span><b>PDF</b> para imprimir, o <b>Imagen</b> para mandar por WhatsApp.</span></div></li>
         </ol>
         <div class="ayuda-tip">💡 El logo, el QR y el mail son fijos: no se pueden cambiar.</div>
+      </div>
+
+      <div class="ayuda-panel" data-ayuda="diplomas">
+        <p class="ayuda-que">Un diploma o reconocimiento de la Federazione, en A4 apaisado.</p>
+        <ol class="ayuda-pasos">
+          <li><span class="paso-num">1</span><div><b>Elegí un diseño</b><span>Hay 5 en el panel de la derecha. Podés probarlos cuando quieras: <b>lo que escribiste no se borra</b>.</span></div></li>
+          <li><span class="paso-num">2</span><div><b>Escribí sobre el diploma</b><span>Hacé clic en cualquier texto (nombre, motivo, fecha, firma…) y reemplazalo. Si firman dos personas, prendé <b>"Segunda firma"</b>.</span></div></li>
+          <li><span class="paso-num">3</span><div><b>Descargá</b><span><b>PDF</b> para imprimir, o <b>Imagen</b> para mandar por WhatsApp.</span></div></li>
+        </ol>
+        <div class="ayuda-tip">💡 Si un nombre o un texto es muy largo, la letra se achica sola para que entre. Lo que escribís queda guardado en este navegador aunque cierres la página.</div>
       </div>
 
       <div class="ayuda-panel" data-ayuda="mediakit">
@@ -388,6 +424,7 @@
   <script src="js/script.js"></script>
   <script src="js/logo-vectores.js"></script>
   <script src="js/mediakit.js"></script>
+  <script src="js/diplomas.js"></script>
 
 </body>
 </html>
