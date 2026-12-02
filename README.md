@@ -353,9 +353,11 @@ sale en B y C) y el texto igual se conserva para cuando se vuelva a otro.
   solo está en woff2 y jsPDF necesita .ttf para incrustar una fuente. El logo va como `<img>` con
   un SVG en `data:` URL (armado desde `js/logo-vectores.js`), así el canvas no se tainea bajo
   `file://` (decisión #1 y #10).
-- **Segunda firma opcional** (interruptor en el panel, `dip.dosFirmas`): cada diseño posiciona
-  el contenedor `.sigs`, no cada `.sig`, así con una o dos firmas no hay que tocar los diseños.
-  Prenderla/apagarla rearma la hoja y las miniaturas; los textos de la 2ª firma (`firma2Nombre`,
-  `firma2Cargo`) se conservan aunque se apague. El nombre de ejemplo de la 2ª firma va vacío a
+- **Firmas: sin firma, una o dos** (selector en el panel, `dip.firmas` = 0/1/2; "sin firma" es
+  para cuando no quieren firmar el diploma): cada diseño posiciona el contenedor `.sigs`, no cada
+  `.sig`, así con una o dos firmas no hay que tocar los diseños; con 0 directamente no se dibuja.
+  Cambiarlo rearma la hoja y las miniaturas; los textos de las firmas (`firmaNombre`,
+  `firma2Nombre`, etc.) se conservan aunque se oculten. Lo guardado con la versión vieja
+  (`dosFirmas: true`) se lee como 2 firmas. El nombre de ejemplo de la 2ª firma va vacío a
   propósito: no se inventa a nadie y en pantalla se ve "Nombre de quien firma" en gris.
 - En el celular está bloqueado, como Comunicados y Tarjetas (decisión #6).

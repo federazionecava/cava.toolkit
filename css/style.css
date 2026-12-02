@@ -530,7 +530,8 @@ a.link-limpio:hover {
 .diploma .name { text-transform: uppercase; font-weight: 600; white-space: nowrap; max-width: 680pt; }
 .diploma .body { font-weight: 600; font-size: 15pt; line-height: 1.43; white-space: pre-line; max-width: 620pt; }
 .diploma .place { font-style: italic; color: var(--d-soft); font-size: 12.5pt; max-width: 700pt; }
-/* .sigs es lo que cada diseño posiciona; adentro, una o dos firmas (dip.dosFirmas) */
+/* .sigs es lo que cada diseño posiciona; adentro, una o dos firmas (dip.firmas; con 0 no se dibuja) */
+.dip-firmas { display: flex; flex-direction: column; gap: 6px; }
 .diploma .sigs { display: flex; align-items: flex-start; gap: 70pt; }
 .diploma .sigs.dos .sig, .diploma .sigs.dos .sigline { width: 210pt; }
 .diploma .sig { display: flex; flex-direction: column; align-items: center; }
@@ -650,14 +651,6 @@ a.link-limpio:hover {
 .dip-mini-nombre { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: left; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dip-mini-nombre b { color: var(--text-main); }
 .dip-mini.activo .dip-mini-nombre, .dip-mini.activo .dip-mini-nombre b { color: var(--brand-green); }
-/* Interruptor "Segunda firma" */
-.panel-derecho-seccion label.dip-switch { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; color: var(--text-main); user-select: none; padding: 2px; }
-.dip-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-.dip-switch-pista { position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 11px; background: #d3d8dd; transition: background 0.15s ease; }
-.dip-switch-pista::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); transition: transform 0.15s ease; }
-.dip-switch input:checked + .dip-switch-pista { background: var(--brand-green); }
-.dip-switch input:checked + .dip-switch-pista::after { transform: translateX(16px); }
-.dip-switch input:focus-visible + .dip-switch-pista { box-shadow: 0 0 0 3px rgba(0, 146, 70, 0.25); }
 .dip-ayuda { margin: 0 2px; font-size: 12.5px; line-height: 1.4; color: var(--text-muted); }
 .panel-derecho-seccion .btn.dip-btn-nuevo { color: var(--brand-red); }
 .panel-derecho-seccion .btn.dip-btn-nuevo:hover { background: rgba(206, 43, 55, 0.08); color: var(--brand-red); }
@@ -1074,7 +1067,7 @@ a.link-limpio:hover {
   #seccion-diploma.activa { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px 18px; align-items: center; }
   #seccion-diploma .panel-derecho-titulo { grid-column: 1 / -1; }
   #seccion-diploma .dip-disenos { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; grid-column: 1; grid-row: 2 / span 2; }
-  #seccion-diploma .dip-switch { grid-column: 2; grid-row: 2; }
+  #seccion-diploma .dip-firmas { grid-column: 2; grid-row: 2; }
   #seccion-diploma .acciones { grid-column: 2; grid-row: 3; }
   #seccion-diploma .dip-ayuda { display: none; }
   #seccion-diploma .acciones { margin-top: 0; gap: 6px; }

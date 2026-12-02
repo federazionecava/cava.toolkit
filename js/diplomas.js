@@ -21,7 +21,7 @@ function dipEjemplo() {
     sede: 'Sede de la Federazione CAVA',
     firmaNombre: 'Silvana Alicia Brazzolotto',
     firmaCargo: 'Presidente del CAVA',
-    // Segunda firma (opcional, ver dip.dosFirmas): el nombre va vacío a propósito, así en
+    // Segunda firma (opcional, ver dip.firmas): el nombre va vacío a propósito, así en
     // pantalla se ve "Nombre de quien firma" en gris y no se inventa a nadie.
     firma2Nombre: '',
     firma2Cargo: 'Secretario del CAVA',
@@ -75,10 +75,13 @@ function dipS(campo) { return `<span data-campo="${campo}"></span>`; }
 function dipSep(a, b) { return `<span class="sep" data-sep="${a},${b}">&nbsp;·&nbsp;</span>`; }
 
 // Las firmas van en un contenedor (.sigs) que es el que se posiciona en cada diseño: con una
-// sola firma se ve igual que los originales; con dos, quedan una al lado de la otra.
+// sola firma se ve igual que los originales; con dos, quedan una al lado de la otra. Sin firma
+// (dip.firmas = 0) no se dibuja nada: hay instituciones que no quieren firmar el diploma.
 function dipFirmas() {
+  if (!dip.firmas) return '';
   const firma = (n, c) => `<div class="sig"><div class="sigspace"></div><div class="sigline"></div>${dipC(n, 'signame')}${dipC(c, 'sigrole')}</div>`;
-  return `<div class="sigs${dip.dosFirmas ? ' dos' : ''}">${firma('firmaNombre', 'firmaCargo')}${dip.dosFirmas ? firma('firma2Nombre', 'firma2Cargo') : ''}</div>`;
+  const dos = dip.firmas === 2;
+  return `<div class="sigs${dos ? ' dos' : ''}">${firma('firmaNombre', 'firmaCargo')}${dos ? firma('firma2Nombre', 'firma2Cargo') : ''}</div>`;
 }
 const DIP_LUGAR = `<div class="place">${dipS('ciudadFecha')}${dipSep('ciudadFecha', 'sede')}${dipS('sede')}</div>`;
 const DIP_TITULO_LINEA = (clase) => `<div class="${clase}" data-ajustar>${dipS('titulo')} ${dipS('motivo')}</div>`;
@@ -179,11 +182,13 @@ const DIP_DISENOS = {
 // ---------- Estado (se guarda en el navegador: si recargás la página, sigue ahí) ----------
 // Si cambia el texto de ejemplo, subir el número: si no, el que ya entró ve el ejemplo viejo guardado
 const DIP_CLAVE = 'cava-diploma-v4';
-const dip = { diseno: 'A', dosFirmas: false, textos: dipEjemplo() };
+// firmas: 0 (sin firma), 1 o 2
+const dip = { diseno: 'A', firmas: 1, textos: dipEjemplo() };
 try {
   const guardado = JSON.parse(localStorage.getItem(DIP_CLAVE) || 'null');
   if (guardado && DIP_DISENOS[guardado.diseno]) dip.diseno = guardado.diseno;
-  if (guardado && typeof guardado.dosFirmas === 'boolean') dip.dosFirmas = guardado.dosFirmas;
+  if (guardado && [0, 1, 2].includes(guardado.firmas)) dip.firmas = guardado.firmas;
+  else if (guardado && guardado.dosFirmas === true) dip.firmas = 2; // guardado con la versión vieja (interruptor)
   // Lo escrito se recupera solo si es de este mismo año: un diploma a medio hacer del año
   // pasado arrastraría fechas viejas, así que en ese caso se arranca del ejemplo (con el año nuevo).
   if (guardado && guardado.textos && guardado.anio === new Date().getFullYear()) {
@@ -302,12 +307,16 @@ function elegirDiseno(diseno) {
   dipAjustarTextos(dipHoja);
 }
 
-// Prende/apaga la segunda firma: cambia la estructura de las 5 plantillas, así que se rearman la
-// hoja y las miniaturas (los textos no se pierden: viven en dip.textos, también los de la 2ª firma).
-function cambiarDosFirmas(activa) {
-  dip.dosFirmas = activa;
+// Sin firma / una / dos: cambia la estructura de las 5 plantillas, así que se rearman la hoja y
+// las miniaturas (los textos no se pierden: viven en dip.textos, también los de las firmas ocultas).
+function dipMarcarFirmas() {
+  document.querySelectorAll('#dip-firmas .mk-seg-btn').forEach((b) => b.classList.toggle('activo', Number(b.dataset.firmas) === dip.firmas));
+}
+
+function cambiarFirmas(cantidad) {
+  dip.firmas = cantidad;
   dipGuardar();
-  document.getElementById('dip-dos-firmas').checked = activa;
+  dipMarcarFirmas();
   dipMiniaturas.querySelectorAll('.dip-mini').forEach((b) => dipArmarHoja(b.querySelector('.diploma'), b.dataset.diseno, false));
   elegirDiseno(dip.diseno);
   dipRefrescarMiniaturas();
@@ -399,7 +408,7 @@ dipObservador.observe(dipMiniaturas);
 // Cuando terminan de cargar las tipografías cambian las medidas: se reajusta todo
 document.fonts.ready.then(() => { dipAjustarTextos(dipHoja); dipRefrescarMiniaturas(); });
 
-document.getElementById('dip-dos-firmas').checked = dip.dosFirmas;
+dipMarcarFirmas();
 elegirDiseno(dip.diseno);
 dipRefrescarMiniaturas();
 
@@ -433,7 +442,7 @@ async function conBotonOcupado(boton, tarea) {
     const ok = confirm(`Ojo: el diploma dice ${viejos.join(' y ')} (en la fecha o en la leyenda de abajo) y estamos en ${new Date().getFullYear()}.\n\n¿Descargar igual?`);
     if (!ok) return;
   }
-  if (dip.dosFirmas && !(dip.textos.firma2Nombre || '').trim()) {
+  if (dip.firmas === 2 && !(dip.textos.firma2Nombre || '').trim()) {
     if (!confirm('La segunda firma no tiene nombre: va a salir solo la línea y el cargo.\n\n¿Descargar igual?')) return;
   }
   const texto = boton.innerHTML;

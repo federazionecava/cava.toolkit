@@ -277,11 +277,14 @@
       <div class="panel-derecho-seccion" id="seccion-diploma">
         <h3 class="panel-derecho-titulo">Diseño del diploma</h3>
         <div class="dip-disenos" id="dip-disenos"></div>
-        <label class="dip-switch" title="Agrega una segunda firma al lado de la primera (por ejemplo, secretario)">
-          <input type="checkbox" id="dip-dos-firmas" onchange="cambiarDosFirmas(this.checked)">
-          <span class="dip-switch-pista"></span>
-          <span>✍️ Segunda firma</span>
-        </label>
+        <div class="dip-firmas">
+          <div class="grupo-titulo">✍️ Firmas</div>
+          <div class="mk-segmentado" id="dip-firmas">
+            <button class="mk-seg-btn" data-firmas="0" onclick="cambiarFirmas(0)" title="El diploma sale sin línea de firma">Sin firma</button>
+            <button class="mk-seg-btn" data-firmas="1" onclick="cambiarFirmas(1)">Una</button>
+            <button class="mk-seg-btn" data-firmas="2" onclick="cambiarFirmas(2)" title="Dos firmas, una al lado de la otra (por ejemplo, secretario)">Dos</button>
+          </div>
+        </div>
         <p class="dip-ayuda">Hacé clic en cualquier texto del diploma para cambiarlo. Si probás otro diseño, lo que escribiste se mantiene.</p>
         <div class="acciones">
           <button class="btn" onclick="descargarDiplomaPDF(this)">⬇️ Descargar PDF</button>
@@ -388,7 +391,7 @@
         <p class="ayuda-que">Un diploma o reconocimiento de la Federazione, en A4 apaisado.</p>
         <ol class="ayuda-pasos">
           <li><span class="paso-num">1</span><div><b>Elegí un diseño</b><span>Hay 5 en el panel de la derecha. Podés probarlos cuando quieras: <b>lo que escribiste no se borra</b>.</span></div></li>
-          <li><span class="paso-num">2</span><div><b>Escribí sobre el diploma</b><span>Hacé clic en cualquier texto (nombre, motivo, fecha, firma…) y reemplazalo. Si firman dos personas, prendé <b>"Segunda firma"</b>.</span></div></li>
+          <li><span class="paso-num">2</span><div><b>Escribí sobre el diploma</b><span>Hacé clic en cualquier texto (nombre, motivo, fecha, firma…) y reemplazalo. En <b>"Firmas"</b> elegí si va sin firma, con una o con dos.</span></div></li>
           <li><span class="paso-num">3</span><div><b>Descargá</b><span><b>PDF</b> para imprimir, o <b>Imagen</b> para mandar por WhatsApp.</span></div></li>
         </ol>
         <div class="ayuda-tip">💡 Si un nombre o un texto es muy largo, la letra se achica sola para que entre. Lo que escribís queda guardado en este navegador aunque cierres la página.</div>
